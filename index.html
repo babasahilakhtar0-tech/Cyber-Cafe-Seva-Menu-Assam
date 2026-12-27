@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="as">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>চাইবাৰ কেফে সেৱা মেনু</title>
+<style>
+:root{--bg:#fbf6ec;--card:#fff;--ink:#2b1d14;--line:#e4d5bf}*{box-sizing:border-box}
+body{margin:0 auto;max-width:680px;padding:14px;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,sans-serif}
+header{background:linear-gradient(135deg,#7b1e3a,#b4235a,#e8754a);color:#fff;border-radius:24px;padding:24px;text-align:center}
+header h1{margin:8px 0}.top{display:flex;gap:8px;margin:10px 0}.top button{flex:1}
+input,button{font:inherit;border:2px solid var(--line);border-radius:12px;padding:10px;background:var(--card);color:inherit}button{cursor:pointer;font-weight:700}
+#q{width:100%;margin:10px 0}.group{background:var(--card);border:1px solid var(--line);border-radius:16px;margin:10px 0;padding:10px}details{margin:8px 0;border-left:7px solid #b4235a;border-radius:12px;padding:8px;background:var(--card)}summary{cursor:pointer;font-weight:700}.docs{color:#735f50}.pill{background:#b4235a;color:#fff;border-radius:20px;padding:3px 9px;font-size:.85rem;margin-left:8px}
+#panel{display:none;background:var(--card);border:2px solid #d6246e;border-radius:16px;padding:12px;margin:10px 0}.pay{display:block;text-align:center;text-decoration:none;background:#128c4a;color:#fff;border-radius:12px;padding:12px;font-weight:700;margin:8px 0}.hidden{display:none!important}
+</style></head>
+<body>
+<header><div style="font-size:2.2rem">🖥️🦏🖨️</div><h1 id="title">চাইবাৰ কেফে সেৱা মেনু</h1><p id="sub">অসম • কাম বাছনি কৰক, নথি-পত্ৰ চাওক</p></header>
+<div class="top"><button id="as">অসমীয়া</button><button id="en">English</button><button id="owner">🔒 মালিক</button></div>
+<div id="panel"><input id="pin" type="password" inputmode="numeric" placeholder="Owner PIN"><button id="unlock">Unlock</button><button id="lock">Lock</button><hr><input id="upi" placeholder="UPI ID"><input id="shop" placeholder="Dokanor naam / Shop name"><input id="whatsapp" inputmode="numeric" placeholder="WhatsApp number"><button id="save">Save settings</button><p id="msg"></p></div>
+<input id="q" type="search" placeholder="বিচাৰক: আয়, পেন, ৰেচন..."><div id="menu"></div>
+<script>
+const $=x=>document.getElementById(x),S=JSON.parse(localStorage.getItem('cyberMenu')||'{}');S.lang=S.lang||'as';S.rates=S.rates||{};S.pin=S.pin||'';S.upi=S.upi||'';S.shop=S.shop||'';S.wa=S.wa||'';
+const A=(as,en,docs,portal='')=>({as,en,docs,portal});
+const groups=[
+['প্ৰমাণ পত্ৰ (সেৱা সেতু)','Certificates (Sewa Setu)',[
+A('আয়ৰ প্ৰমাণ পত্ৰ','Income certificate',['আধাৰ কাৰ্ড','ভোটাৰ কাৰ্ড','আয়ৰ প্ৰমাণ','খাজনা ৰচিদ'],'sevasetu.assam.gov.in'),
+A('জাতিৰ প্ৰমাণ পত্ৰ','Caste certificate',['আধাৰ কাৰ্ড','জন্ম তাৰিখৰ প্ৰমাণ','পিতৃ-মাতৃৰ জাতি প্ৰমাণ পত্ৰ','ফটো']),
+A('স্থায়ী বাসিন্দাৰ প্ৰমাণ পত্ৰ (PRC)','Permanent Residence Certificate',['জমাবন্দী / খাজনা ৰচিদ','ভোটাৰ কাৰ্ড','জন্ম প্ৰমাণ পত্ৰ','ফটো']),
+A('নন-ক্ৰিমি লেয়াৰ','Non-Creamy Layer',['OBC/MOBC প্ৰমাণ পত্ৰ','আয়ৰ প্ৰমাণ','ঠিকনাৰ প্ৰমাণ']),
+A('নিকট আত্মীয় প্ৰমাণ পত্ৰ','Next of Kin certificate',['মৃত্যু প্ৰমাণ পত্ৰ','আবেদনকাৰীৰ ID','গাঁওবুঢ়াৰ প্ৰমাণ'])]],
+['আধাৰ','Aadhaar',[A('নতুন আধাৰ পঞ্জীয়ন','New Aadhaar enrolment',['পৰিচয়, ঠিকনা আৰু জন্ম তাৰিখৰ প্ৰমাণ','আধাৰ কেন্দ্ৰত নিজে যাব লাগিব'],'myaadhaar.uidai.gov.in'),A('আধাৰ নাম সংশোধন','Aadhaar name correction',['আধাৰ','শুদ্ধ নাম থকা ID','সংযুক্ত মোবাইল'],'myaadhaar.uidai.gov.in'),A('আধাৰ ঠিকনা সলনি','Aadhaar address change',['আধাৰ','ঠিকনাৰ প্ৰমাণ','সংযুক্ত মোবাইল'],'myaadhaar.uidai.gov.in'),A('ই-আধাৰ ডাউনলোড','Download e-Aadhaar',['Aadhaar / Enrolment number','সংযুক্ত মোবাইল'],'myaadhaar.uidai.gov.in')]],
+['পেন কাৰ্ড','PAN card',[A('নতুন পেন কাৰ্ড','New PAN card',['আধাৰ','ঠিকনাৰ প্ৰমাণ','জন্ম তাৰিখৰ প্ৰমাণ','ফটো'],'incometax.gov.in'),A('পেন সংশোধন','PAN correction',['পেন কাৰ্ড','আধাৰ','সংশোধনৰ প্ৰমাণ'],'incometax.gov.in'),A('পেন-আধাৰ সংযোগ','Link PAN with Aadhaar',['PAN','Aadhaar','মোবাইল OTP'],'incometax.gov.in')]],
+['ড্ৰাইভিং লাইচেঞ্চ','Driving licence',[A('লাৰ্নাৰ লাইচেঞ্চ','Learner licence',['আধাৰ','ঠিকনাৰ প্ৰমাণ','জন্ম তাৰিখৰ প্ৰমাণ','ফটো'],'sarathi.parivahan.gov.in'),A('স্থায়ী ড্ৰাইভিং লাইচেঞ্চ','Permanent driving licence',['Learner licence','আধাৰ','ফটো'],'sarathi.parivahan.gov.in'),A('লাইচেঞ্চ নবীকৰণ','Driving licence renewal',['পুৰণি লাইচেঞ্চ','আধাৰ','ফটো'],'sarathi.parivahan.gov.in')]],
+['পাছপ’ৰ্ট','Passport',[A('নতুন পাছপ’ৰ্ট','New passport',['আধাৰ','ঠিকনাৰ প্ৰমাণ','জন্ম প্ৰমাণ','ফটো'],'passportindia.gov.in'),A('পাছপ’ৰ্ট নবীকৰণ','Passport renewal',['পুৰণি পাছপ’ৰ্ট','আধাৰ','ঠিকনাৰ প্ৰমাণ'],'passportindia.gov.in')]],
+['জন্ম, মৃত্যু, বিবাহ','Birth, Death, Marriage',[A('জন্ম পঞ্জীয়ন','Birth registration',['চিকিৎসালয়ৰ জন্ম চিলিপ','পিতৃ-মাতৃৰ ID','ঠিকনাৰ প্ৰমাণ'],'sevasetu.assam.gov.in'),A('মৃত্যু পঞ্জীয়ন','Death registration',['চিকিৎসালয়ৰ পত্ৰ','মৃতকৰ ID','আবেদনকাৰীৰ ID'],'sevasetu.assam.gov.in'),A('বিবাহ পঞ্জীয়ন','Marriage registration',['দুবিধাৰ আধাৰ','জন্ম তাৰিখৰ প্ৰমাণ','ফটো','সাক্ষীৰ ID'],'sevasetu.assam.gov.in')]],
+['মাটি','Land / Revenue',[A('জমাবন্দীৰ চাৰ্টিফাইড কপি','Certified Jamabandi copy',['জিলা, চক্ৰ, গাঁও','দাগ আৰু পট্টা নম্বৰ'],'basundhara.assam.gov.in'),A('নামজাৰী','Mutation / inheritance',['জমাবন্দীৰ কপি','নথি আৰু নিহত ব্যৱস্থা','নিকট আত্মীয় প্ৰমাণ পত্ৰ'],'basundhara.assam.gov.in')]],
+['চাকৰি আৰু পঢ়া','Jobs and Education',[A('নিয়োগ বিনিময় পঞ্জীয়ন','Employment Exchange registration',['আধাৰ','PRC বা ভোটাৰ কাৰ্ড','মাৰ্কশ্বীট','ফটো'],'sevasetu.assam.gov.in'),A('চাকৰিৰ আবেদন','Job application',['আধাৰ','মাৰ্কশ্বীট','PRC','ফটো']),A('বৃত্তি','Scholarship',['আধাৰ','বেংক পাছবুক','মাৰ্কশ্বীট','আয় প্ৰমাণ'],'scholarships.gov.in')]],
+['আঁচনি আৰু কাৰ্ড','Schemes and Cards',[A('ৰেচন কাৰ্ড','Ration card',['সকলৰ আধাৰ','বেংক পাছবুক','আয়ৰ প্ৰমাণ','ফটো'],'sevasetu.assam.gov.in'),A('PM Kisan','PM Kisan',['আধাৰ','মোবাইল','বেংক পাছবুক','মাটিৰ বিৱৰণ'],'pmkisan.gov.in'),A('Ayushman ভাৰত কাৰ্ড','Ayushman card',['আধাৰ','মোবাইল','ৰেচন কাৰ্ড'],'beneficiary.nha.gov.in'),A('e-Shram কাৰ্ড','e-Shram card',['আধাৰ','মোবাইল','বেংক পাছবুক'],'eshram.gov.in')]]
+];
+let open=false;
+function save(){localStorage.setItem('cyberMenu',JSON.stringify(S));render()}
+function render(){
+document.documentElement.lang=S.lang;$('title').textContent=S.shop|| (S.lang==='as'?'চাইবাৰ কেফে সেৱা মেনু':'Cyber Cafe Service Menu');$('sub').textContent=S.lang==='as'?'অসম • কাম বাছনি কৰক, নথি-পত্ৰ চাওক':'Assam • Pick a service and view required documents';$('q').placeholder=S.lang==='as'?'বিচাৰক: আয়, পেন, ৰেচন...':'Search: income, PAN, ration...';$('owner').textContent=open?'🔓 লক কৰক':'🔒 মালিক';
+const q=$('q').value.trim().toLowerCase();$('menu').innerHTML='';groups.forEach(g=>{const items=g[2].filter(x=>(x.as+' '+x.en+' '+x.docs.join(' ')).toLowerCase().includes(q));if(!items.length)return;const box=document.createElement('div');box.className='group';const h=document.createElement('h2');h.textContent=S.lang==='as'?g[0]:g[1];box.append(h);items.forEach((x,i)=>{const d=document.createElement('details'),s=document.createElement('summary'),name=S.lang==='as'?x.as:x.en;s.textContent=name;s.append(document.createTextNode(' '));const fee=document.createElement('span');fee.className='pill';fee.textContent=S.rates[x.en]? '₹'+S.rates[x.en]:'₹ —';s.append(fee);d.append(s);const u=document.createElement('ul');u.className='docs';x.docs.forEach(v=>{const li=document.createElement('li');li.textContent=v;u.append(li)});d.append(u);if(x.portal){const p=document.createElement('p');p.innerHTML='<b>Portal:</b> <a href="https://'+x.portal+'" target="_blank">'+x.portal+'</a>';d.append(p)}if(open){const row=document.createElement('div');const inp=document.createElement('input');inp.type='number';inp.placeholder='Fee ₹';inp.value=S.rates[x.en]||'';inp.onchange=()=>{S.rates[x.en]=inp.value?Number(inp.value):0;save()};row.append(inp);d.append(row)}const pay=document.createElement('a');pay.className='pay';pay.textContent='UPI / Pay';pay.href=S.upi?'upi://pay?pa='+encodeURIComponent(S.upi)+'&pn='+encodeURIComponent(S.shop||'Cyber Cafe')+'&cu=INR':'#';pay.onclick=e=>{if(!S.upi){e.prevent.preventDefault();alert(S.lang==='as'?'দোকানীয়ে UPI ID দিয়া নাই।':'The shop has not added a UPI ID.')}};d.append(pay);box.append(d)});$('menu').append(box)});
+}
+$('as').onclick=()=>{S.lang='as';save()};$('en').onclick=()=>{S.lang='en';save()};$('q').oninput=render;$('owner').onclick=()=>{$('panel').style.display=$('panel').style.display==='none'||!$('panel').style.display?'block':'none'};
+$('unlock').onclick=()=>{if(!S.pin){const p=$('pin').value;if(!/^\d{4,}$/.test(p))return alert('Set a 4-digit PIN');S.pin=p}else if($('pin').value!==S.pin)return alert('Wrong PIN');open=true;$('panel').style.display='block';render()};$('lock').onclick=()=>{open=false;$('panel').style.display='none';render()};
+$('save').onclick=()=>{S.upi=$('upi').value.trim();S.shop=$('shop').textContent;S.wa=$('whatsapp').value.trim();save();$('msg').textContent='Saved ✓'};
+$('upi').value=S.upi||'';$('shop').value=S.shop||'';$('whatsapp').value=S.wa||'';render();
+</script></body></html>
